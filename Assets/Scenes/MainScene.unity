@@ -5058,6 +5058,9 @@ MonoBehaviour:
   featureExtractor: {fileID: 2065500503}
   viewerCamera: {fileID: 330585545}
   snapDistance: 12
+  modelLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1001 &1418148487
 PrefabInstance:
   m_ObjectHideFlags: 0

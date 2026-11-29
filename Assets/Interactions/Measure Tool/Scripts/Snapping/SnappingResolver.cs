@@ -14,6 +14,7 @@ public class SnapResolver : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private float snapDistance = 12f;
+    [SerializeField] private LayerMask modelLayerMask;
 
     public SnapResult Resolve(
         Vector2 screenPosition,
@@ -63,7 +64,7 @@ public class SnapResolver : MonoBehaviour
                     new Vector2(screenPoint.x, screenPoint.y)
                 );
 
-                if (distance < closestDistance)
+                if (distance < closestDistance && IsVisible(worldPosition))
                 {
                     closestDistance = distance;
                     result = worldPosition;
@@ -134,10 +135,15 @@ public class SnapResolver : MonoBehaviour
                     // Account for perspective projection: a point at the midpoint of a screen isn't necessarily
                     // the midpoint in 3D space. Use the camera depths (z) to get the actual world ratio (t) between points A and B
                     // Lerp with that ratio and get the true closest world position
-                    closestDistance = distance;
                     float worldT = t * screenA.z / (screenB.z * (1f - t) + screenA.z * t);
 
-                    result = Vector3.Lerp(worldA, worldB, worldT);
+                    Vector3 candidatePosition = Vector3.Lerp(worldA, worldB, worldT);
+
+                    if (!IsVisible(candidatePosition))
+                        continue;
+
+                    closestDistance = distance;
+                    result = candidatePosition;
                     found = true;
                 }
             }
@@ -201,5 +207,18 @@ public class SnapResolver : MonoBehaviour
         worldB = cameraTransform.TransformPoint(cameraB);
 
         return true;
+    }
+
+    private bool IsVisible(Vector3 candidatePosition)
+    {
+        Vector3 direction = candidatePosition - viewerCamera.transform.position;
+        float distance = direction.magnitude;
+
+        return !Physics.Raycast(
+            viewerCamera.transform.position,
+            direction.normalized,
+            distance - 0.01f,
+            modelLayerMask
+        );
     }
 }
